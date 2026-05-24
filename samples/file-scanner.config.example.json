@@ -1,0 +1,15 @@
+{
+  "webhooks": [
+    {
+      "url": "http://webhook-receiver:9998/file-target",
+      "secret": "file-sec",
+      "headers": {
+        "Authorization": "Bearer abc123",
+        "X-API-Key": "xyz789",
+        "Content-Type": "evil/should-be-ignored",
+        "User-Agent": "evil-ua-should-be-ignored",
+        "X-File-Scanner-Signature": "forged-should-be-ignored"
+      }
+    }
+  ]
+}

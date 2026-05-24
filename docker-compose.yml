@@ -1,0 +1,79 @@
+services:
+  directus:
+    image: directus/directus:11.17.4
+    ports:
+      - "8055:8055"
+    volumes:
+      - ./uploads:/directus/uploads
+      # Link this extension directly into the Directus extensions folder.
+      # The container picks up the package.json + compiled dist/ on boot,
+      # and EXTENSIONS_AUTO_RELOAD picks up rebuilds while running.
+      - ./dist:/directus/extensions/directus-extension-file-scanner/dist
+      - ./package.json:/directus/extensions/directus-extension-file-scanner/package.json:ro
+    environment:
+      KEY: replace-me
+      SECRET: replace-me
+      DB_CLIENT: pg
+      DB_HOST: db
+      DB_PORT: "5432"
+      DB_DATABASE: directus
+      DB_USER: directus
+      DB_PASSWORD: directus
+      ADMIN_EMAIL: admin@example.com
+      ADMIN_PASSWORD: d1r3ctu5
+      PUBLIC_URL: http://localhost:8055
+
+      # Reload extensions automatically on rebuild (pnpm dev)
+      EXTENSIONS_AUTO_RELOAD: "true"
+      MARKETPLACE_TRUST: "all"
+
+      # File scanner config
+      FILE_SCANNER_ENABLED: "true"
+      FILE_SCANNER_BACKEND: clamav
+      FILE_SCANNER_MODE: tcp
+      FILE_SCANNER_HOST: clamav
+      FILE_SCANNER_PORT: "3310"
+      FILE_SCANNER_ON_INFECTED: delete
+      FILE_SCANNER_ON_SCAN_ERROR: allow
+      FILE_SCANNER_MAX_FILE_SIZE_BYTES: "104857600"  # 100 MB
+      # FILE_SCANNER_WEBHOOK_URL: https://example.com/security/alerts
+      # FILE_SCANNER_WEBHOOK_SECRET: please-rotate-me
+      FILE_SCANNER_NOTIFY_USERS: "00dc3287-858c-4c23-9c05-33f1288d4463"
+      FILE_SCANNER_RESET_META: "true"
+      FILE_SCANNER_DEBUG: "true"
+    depends_on:
+      db:
+        condition: service_healthy
+      clamav:
+        condition: service_healthy
+
+  clamav:
+    image: clamav/clamav:stable
+    ports:
+      - "3310:3310"
+    volumes:
+      - clamav-db:/var/lib/clamav
+    healthcheck:
+      test: [ "CMD", "clamdcheck.sh" ]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 120s
+
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: directus
+      POSTGRES_USER: directus
+      POSTGRES_PASSWORD: directus
+    volumes:
+      - db-data:/var/lib/postgresql/data
+    healthcheck:
+      test: [ "CMD-SHELL", "pg_isready -U directus -d directus" ]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+volumes:
+  clamav-db:
+  db-data:

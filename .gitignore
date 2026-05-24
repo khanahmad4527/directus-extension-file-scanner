@@ -1,0 +1,17 @@
+node_modules
+dist
+.env
+.env.*
+!.env.example
+*.log
+npm-debug.log*
+.DS_Store
+Thumbs.db
+.idea
+.vscode
+coverage
+.coverage
+*.lcov
+uploads
+docker-compose.override.yml
+file-scanner.config.json

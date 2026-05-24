@@ -1,0 +1,17 @@
+src
+test
+node_modules
+tsconfig.json
+pnpm-lock.yaml
+package-lock.json
+yarn.lock
+samples
+.github
+vitest.config.ts
+*.log
+.env
+.env.*
+.gitignore
+.idea
+.vscode
+coverage
